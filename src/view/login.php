@@ -18,7 +18,10 @@
 <main class="container login-bereich">
     <!-- article ist in Pico CSS automatisch eine hübsche weiße Box mit Schatten -->
     <article>
-        <header>
+        <header style="text-align: center;">
+            <!-- Das Logo (wird später in der Navigation als Home-Link wiederverwendet) -->
+            <img src="/public/img/logo.jpg" alt="AutoStock Logo" style="max-height: 80px; margin-bottom: 1rem;">
+
             <h2>Anmeldung</h2>
             <p>Bitte logge dich ein, um den Fahrzeugbestand zu verwalten.</p>
         </header>

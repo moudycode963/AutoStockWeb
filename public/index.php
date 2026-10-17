@@ -11,6 +11,7 @@ error_reporting(E_ALL);
 // 3. Unsere globalen Helfer und Controller einbinden
 require_once __DIR__ . '/../src/helpers.php';
 require_once __DIR__ . '/../src/controller/AuthController.php';
+require_once __DIR__ . '/../src/controller/FahrzeugController.php';
 
 // 4. URL-Parameter auslesen (mit Null-Koaleszenz-Operator '??' für Standardwerte)
 $seite  = $_GET['seite'] ?? 'login';
@@ -51,18 +52,12 @@ if ($aktion !== '') {
             break;
 
         case 'fahrzeuge':
-            // Hier greift unsere Sicherheitsfunktion aus helpers.php!
-            // Wer nicht eingeloggt ist, wird gnadenlos zum Login zurückgeschickt.
+            // 1. Sicherheitscheck: Ist der Nutzer eingeloggt?
             requireLogin();
 
-            // Temporärer Platzhalter, bis wir den FahrzeugController haben
-            echo "<!DOCTYPE html><html lang='de' data-theme='light'><head><meta charset='UTF-8'><link rel='stylesheet' href='css/pico.min.css'><title>Fahrzeuge</title></head><body class='container' style='margin-top: 5vh;'>";
-            echo "<article>";
-            echo "<h2>Willkommen im System, " . e($_SESSION['benutzername']) . "!</h2>";
-            echo "<p>Deine Rolle: <strong>" . e($_SESSION['rolle']) . "</strong></p>";
-            echo "<p>Hier bauen wir im nächsten Schritt die Fahrzeugliste.</p>";
-            echo "<a href='index.php?aktion=logout' role='button' class='secondary'>Sicher abmelden</a>";
-            echo "</article></body></html>";
+            // 2. Controller aufrufen
+            $fahrzeugController = new FahrzeugController();
+            $fahrzeugController->listeAnzeigen();
             break;
 
         default:
