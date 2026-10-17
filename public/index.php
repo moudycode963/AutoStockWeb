@@ -1,41 +1,72 @@
 <?php
 // public/index.php
 
-// Fehleranzeige für die Entwicklung aktivieren (später in Produktion deaktivieren)
+// 1. Session starten (MUSS immer als Allererstes passieren, vor jeglicher HTML-Ausgabe!)
+session_start();
+
+// 2. Fehleranzeige für die Entwicklung aktivieren
 ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-// Model einbinden (das bindet automatisch auch die db.php ein)
-require_once __DIR__ . '/../src/model/BenutzerModel.php';
+// 3. Unsere globalen Helfer und Controller einbinden
+require_once __DIR__ . '/../src/helpers.php';
+require_once __DIR__ . '/../src/controller/AuthController.php';
 
-echo "<h1>AutoStock MVC - Systemtest</h1>";
+// 4. URL-Parameter auslesen (mit Null-Koaleszenz-Operator '??' für Standardwerte)
+$seite  = $_GET['seite'] ?? 'login';
+$aktion = $_GET['aktion'] ?? '';
 
-try {
-    // 1. Model instanziieren (das baut die DB-Verbindung auf)
-    $benutzerModel = new BenutzerModel();
+// 5. Controller bereitstellen
+$authController = new AuthController();
 
-    // 2. Einen bekannten Nutzer aus unseren Testdaten abfragen
-    $testUser = 'gf_meier';
-    $ergebnis = $benutzerModel->holeNachBenutzername($testUser);
+// ==============================================================================
+// DER ROUTER (Front-Controller Pattern)
+// ==============================================================================
 
+if ($aktion !== '') {
+    // ---- BEREICH A: Aktionen verarbeiten (Logik, POST, Redirects) ----
+    switch ($aktion) {
+        case 'loginPruefen':
+            $authController->loginPruefen();
+            break;
 
-    if ($ergebnis) {
-        echo "<p style='color: green;'>✅ <strong>Erfolg:</strong> Datenbankverbindung steht und Benutzer wurde gefunden!</p>";
-        echo "<pre>";
-        print_r($ergebnis);
-        echo "</pre>";
-    } else {
-        echo "<p style='color: orange;'>⚠️ <strong>Verbindung steht, aber Benutzer nicht gefunden:</strong> Hast du die 02_testdaten.sql in MariaDB importiert?</p>";
+        case 'logout':
+            $authController->logout();
+            break;
+
+        default:
+            http_response_code(404);
+            die("Unbekannte Aktion.");
     }
+} else {
+    // ---- BEREICH B: Seiten anzeigen (HTML-Views) ----
+    switch ($seite) {
+        case 'login':
+            // Wenn der Nutzer schon eingeloggt ist, braucht er das Login-Formular nicht mehr
+            if (!empty($_SESSION['benutzer_id'])) {
+                header('Location: index.php?seite=fahrzeuge');
+                exit;
+            }
+            $authController->loginAnzeigen();
+            break;
 
-} catch (PDOException $e) {
-    echo "<p style='color: red;'>❌ <strong>Datenbank-Fehler:</strong> " . $e->getMessage() . "</p>";
-    echo "<ul>
-            <li>Läuft der MariaDB-Container?</li>
-            <li>Stimmt der Hostname ('mariadb' oder 'localhost')?</li>
-            <li>Stimmen Benutzername und Passwort in der db.php mit der docker-compose.yml überein?</li>
-          </ul>";
-} catch (Exception $e) {
-    echo "<p style='color: red;'>❌ <strong>Allgemeiner Fehler:</strong> " . $e->getMessage() . "</p>";
+        case 'fahrzeuge':
+            // Hier greift unsere Sicherheitsfunktion aus helpers.php!
+            // Wer nicht eingeloggt ist, wird gnadenlos zum Login zurückgeschickt.
+            requireLogin();
+
+            // Temporärer Platzhalter, bis wir den FahrzeugController haben
+            echo "<!DOCTYPE html><html lang='de' data-theme='light'><head><meta charset='UTF-8'><link rel='stylesheet' href='css/pico.min.css'><title>Fahrzeuge</title></head><body class='container' style='margin-top: 5vh;'>";
+            echo "<article>";
+            echo "<h2>Willkommen im System, " . e($_SESSION['benutzername']) . "!</h2>";
+            echo "<p>Deine Rolle: <strong>" . e($_SESSION['rolle']) . "</strong></p>";
+            echo "<p>Hier bauen wir im nächsten Schritt die Fahrzeugliste.</p>";
+            echo "<a href='index.php?aktion=logout' role='button' class='secondary'>Sicher abmelden</a>";
+            echo "</article></body></html>";
+            break;
+
+        default:
+            http_response_code(404);
+            die("Seite nicht gefunden.");
+    }
 }
