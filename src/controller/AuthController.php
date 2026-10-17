@@ -1,4 +1,5 @@
 <?php
+
 // src/controller/AuthController.php
 
 require_once __DIR__ . '/../model/BenutzerModel.php';

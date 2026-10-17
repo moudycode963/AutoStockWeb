@@ -19,6 +19,7 @@ try {
     $testUser = 'gf_meier';
     $ergebnis = $benutzerModel->holeNachBenutzername($testUser);
 
+
     if ($ergebnis) {
         echo "<p style='color: green;'>✅ <strong>Erfolg:</strong> Datenbankverbindung steht und Benutzer wurde gefunden!</p>";
         echo "<pre>";

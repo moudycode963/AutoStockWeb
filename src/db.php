@@ -20,11 +20,11 @@ class Datenbank {
 
         $optionen = [
             // Fehler als Exceptions werfen (leichter zu debuggen)
-            PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
             // Ergebnisse als assoziatives Array zurückgeben (['marke' => 'VW'])
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             // Echte Prepared Statements nutzen (Schutz vor SQL-Injection / /LN14/)
-            PDO::ATTR_EMULATE_PREPARES   => false,
+            PDO::ATTR_EMULATE_PREPARES => false,
         ];
 
         try {
