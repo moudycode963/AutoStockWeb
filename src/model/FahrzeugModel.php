@@ -10,6 +10,8 @@ class FahrzeugModel
 
     public function __construct()
     {
+        
+
         // Holt die Singleton-Datenbankverbindung
         $this->db = Datenbank::getInstanz()->getVerbindung();
     }
