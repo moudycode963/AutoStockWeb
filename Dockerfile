@@ -1,4 +1,4 @@
-FROM php:8.4-apache
+FROM php:8.5.12-apache
 
 # PDO-Treiber für MySQL/MariaDB
 RUN docker-php-ext-install pdo_mysql

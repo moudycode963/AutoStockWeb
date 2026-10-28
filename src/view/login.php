@@ -20,7 +20,7 @@
     <article>
         <header style="text-align: center;">
             <!-- Das Logo (wird später in der Navigation als Home-Link wiederverwendet) -->
-            <img src="/public/img/logo.jpg" alt="AutoStock Logo" style="max-height: 80px; margin-bottom: 1rem;">
+            <img src="/img/logo.jpg" alt="AutoStock Logo" style="max-height: 80px; margin-bottom: 1rem;">
 
             <h2>Anmeldung</h2>
             <p>Bitte logge dich ein, um den Fahrzeugbestand zu verwalten.</p>
