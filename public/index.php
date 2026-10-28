@@ -19,6 +19,7 @@ $aktion = $_GET['aktion'] ?? '';
 
 // 5. Controller bereitstellen
 $authController = new AuthController();
+$fahrzeugController = new FahrzeugController();
 
 // ==============================================================================
 // DER ROUTER (Front-Controller Pattern)
@@ -33,6 +34,11 @@ if ($aktion !== '') {
 
         case 'logout':
             $authController->logout();
+            break;
+
+        case 'fahrzeugSpeichern':
+            requireLogin(); // Nur eingeloggte Nutzer dürfen Autos anlegen
+            $fahrzeugController->anlegenSpeichern();
             break;
 
         default:
@@ -56,8 +62,14 @@ if ($aktion !== '') {
             requireLogin();
 
             // 2. Controller aufrufen
-            $fahrzeugController = new FahrzeugController();
+          //  $fahrzeugController = new FahrzeugController(); wurde global difiniert
             $fahrzeugController->listeAnzeigen();
+            break;
+
+        case 'fahrzeug_anlegen':
+
+            requireLogin();
+            $fahrzeugController->anlegenAnzeigen();
             break;
 
         default:

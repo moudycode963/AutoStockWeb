@@ -31,4 +31,28 @@ class FahrzeugModel
         // fetchAll() gibt uns ein Array mit allen gefundenen Autos zurück
         return $stmt->fetchAll();
     }
+
+    /*
+     *  ANforderung /LA10/ mit SQL-Injection schutzt
+     *  FahrzeugeAnlegen
+     */
+    public function fahrzeugAnlegen($marke, $modell, $erstzulassung, $kilometer, $kraftstoff, $ankaufspreis) {
+        // Wir setzen den Status standardmäßig hart auf 'Angekauft' - das ist der Start des Workflows!
+        $sql = "INSERT INTO fahrzeug (marke, modell, erstzulassung, kilometerstand, kraftstoff, ankaufspreis, status,ankaufsdatum) 
+                VALUES (:marke, :modell, :erstzulassung, :kilometer, :kraftstoff, :ankaufspreis, 'Angekauft', CURRENT_DATE())";
+
+        // Prepare Statement
+        $stmt = $this->db->prepare($sql);
+
+        // Die Werte sicher an die Platzhalter binden und ausführen
+        return $stmt->execute([
+            ':marke'         => $marke,
+            ':modell'        => $modell,
+            ':erstzulassung' => $erstzulassung,
+            ':kilometer'     => $kilometer,
+            ':kraftstoff'    => $kraftstoff,
+            ':ankaufspreis'  => $ankaufspreis
+        ]);
+    }
+
 }
