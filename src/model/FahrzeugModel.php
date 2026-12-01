@@ -55,4 +55,51 @@ class FahrzeugModel
         ]);
     }
 
+    /**
+     * Holt ein einzelnes, aktives Fahrzeug anhand seiner ID.
+     * Erfüllt /LA11/ (Detailansicht / Bearbeiten).
+     */
+    public function fahrzeugAbrufen($id) {
+        // Wichtig: Auch hier auf geloescht_am IS NULL prüfen, damit gelöschte Autos nicht per URL aufrufbar sind!
+        $sql = "SELECT * FROM fahrzeug WHERE id = :id AND geloescht_am IS NULL";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $id]);
+
+        // fetch() statt fetchAll(), da wir genau EINEN Datensatz erwarten
+        return $stmt->fetch();
+    }
+
+    /**
+     * Aktualisiert die Stammdaten, den Verkaufspreis und den Status eines Fahrzeugs.
+     * Erfüllt /LA11/ (Bearbeiten & Status-Workflow).
+     */
+    public function fahrzeugAktualisieren($id, $marke, $modell, $erstzulassung, $kilometer, $kraftstoff, $ankaufspreis, $verkaufspreis, $status) {
+        $sql = "UPDATE fahrzeug 
+                SET marke = :marke,
+                    modell = :modell,
+                    erstzulassung = :erstzulassung,
+                    kilometerstand = :kilometer,
+                    kraftstoff = :kraftstoff,
+                    ankaufspreis = :ankaufspreis,
+                    verkaufspreis = :verkaufspreis,
+                    status = :status
+                WHERE id = :id AND geloescht_am IS NULL";
+
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':id'            => $id,
+            ':marke'         => $marke,
+            ':modell'        => $modell,
+            ':erstzulassung' => $erstzulassung,
+            ':kilometer'     => $kilometer,
+            ':kraftstoff'    => $kraftstoff,
+            ':ankaufspreis'  => $ankaufspreis,
+            // Wenn kein Verkaufspreis angegeben wurde, speichern wir sauber NULL in der DB
+            ':verkaufspreis' => ($verkaufspreis === '' || $verkaufspreis === null) ? null : $verkaufspreis,
+            ':status'        => $status
+        ]);
+    }
+
 }
