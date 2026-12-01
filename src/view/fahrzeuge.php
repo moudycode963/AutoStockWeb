@@ -1,3 +1,7 @@
+<?php
+/** @var array $fahrzeuge */
+/** @var array $filter */
+?>
 <!DOCTYPE html>
 <html lang="de" data-theme="light">
 <head>
@@ -41,6 +45,7 @@
                 <th>Status</th>
                 <th>Ankaufspreis</th>
                 <th>Verkaufspreis</th>
+                <th>Aktionen</th>
             </tr>
             </thead>
             <tbody>
@@ -73,12 +78,17 @@
                             <em style="color: grey;">Noch offen</em>
                         <?php endif; ?>
                     </td>
+                    <td>
+                        <a href="index.php?seite=fahrzeug_bearbeiten&id=<?= e($auto['id']) ?>" role="button" class="outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">
+                            Bearbeiten
+                        </a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
 
             <?php if (empty($fahrzeuge)): ?>
                 <tr>
-                    <td colspan="7" style="text-align: center;">Keine Fahrzeuge im Bestand gefunden.</td>
+                    <td colspan="8" style="text-align: center;">Keine Fahrzeuge im Bestand gefunden.</td>
                 </tr>
             <?php endif; ?>
             </tbody>

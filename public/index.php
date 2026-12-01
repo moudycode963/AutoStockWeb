@@ -41,6 +41,11 @@ if ($aktion !== '') {
             $fahrzeugController->anlegenSpeichern();
             break;
 
+        case 'fahrzeugAktualisieren':
+            requireLogin();
+            $fahrzeugController->bearbeitenSpeichern();
+            break;
+
         default:
             http_response_code(404);
             die("Unbekannte Aktion.");
@@ -70,6 +75,11 @@ if ($aktion !== '') {
 
             requireLogin();
             $fahrzeugController->anlegenAnzeigen();
+            break;
+
+        case 'fahrzeug_bearbeiten':
+            requireLogin();
+            $fahrzeugController->bearbeitenAnzeigen();
             break;
 
         default:
