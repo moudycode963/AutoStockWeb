@@ -135,4 +135,27 @@ class FahrzeugModel
         return $stmt->execute([':id' => $id]);
     }
 
+    /**
+     * Holt alle archivierten Fahrzeuge (Soft-Delete /LA11/).
+     */
+    public function archivierteAbrufen() {
+        $sql = "SELECT * FROM fahrzeug WHERE geloescht_am IS NOT NULL ORDER BY geloescht_am DESC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+
+        return $stmt->fetchAll();
+    }
+
+    /**
+     * Stellt ein archiviertes Fahrzeug wieder her (Soft-Delete rückgängig machen).
+     */
+    public function fahrzeugWiederherstellen($id) {
+        $sql = "UPDATE fahrzeug 
+                SET geloescht_am = NULL 
+                WHERE id = :id AND geloescht_am IS NOT NULL";
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([':id' => $id]);
+    }
+
 }

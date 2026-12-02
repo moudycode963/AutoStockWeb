@@ -51,6 +51,11 @@ if ($aktion !== '') {
             $fahrzeugController->loeschen();
             break;
 
+        case 'fahrzeugWiederherstellen':
+            requireLogin();
+            $fahrzeugController->wiederherstellen();
+            break;
+
         default:
             http_response_code(404);
             die("Unbekannte Aktion.");
@@ -86,6 +91,12 @@ if ($aktion !== '') {
             requireLogin();
             $fahrzeugController->bearbeitenAnzeigen();
             break;
+
+        case 'archiv':
+            requireLogin();
+            $fahrzeugController->archivAnzeigen();
+            break;
+
 
         default:
             http_response_code(404);

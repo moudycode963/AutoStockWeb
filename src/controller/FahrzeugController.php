@@ -192,5 +192,30 @@ class FahrzeugController {
         header('Location: index.php?seite=fahrzeuge');
         exit;
     }
+    /**
+     * Zeigt das Fahrzeugarchiv mit allen archivierten Fahrzeugen an (/LA11/).
+     */
+    public function archivAnzeigen() {
+        $fahrzeuge = $this->fahrzeugModel->archivierteAbrufen();
+        $csrfToken = csrfToken();
+
+        require __DIR__ . '/../view/archiv.php';
+    }
+
+    /**
+     * Stellt ein Fahrzeug aus dem Archiv wieder her (/LA11/).
+     */
+    public function wiederherstellen() {
+        checkCsrf();
+
+        $id = (int) ($_POST['id'] ?? 0);
+
+        if ($id > 0) {
+            $this->fahrzeugModel->fahrzeugWiederherstellen($id);
+        }
+
+        header('Location: index.php?seite=archiv');
+        exit;
+    }
 
 }

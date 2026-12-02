@@ -17,8 +17,7 @@
     <!-- Kopfbereich mit Navigation -->
     <nav>
         <ul>
-            <li><strong>AutoStock</strong></li>
-        </ul>
+            <li><a href="index.php?seite=fahrzeuge" class="contrast" style="text-decoration: none;"><strong>AutoStock</strong></a></li>        </ul>
         <ul>
             <li>Hallo, <?= e($_SESSION['benutzername']) ?> (<?= e($_SESSION['rolle']) ?>)</li>
             <li><a href="index.php?aktion=logout" role="button" class="secondary outline">Abmelden</a></li>
@@ -30,8 +29,10 @@
             <h2>Aktueller Fahrzeugbestand</h2>
             <p>Übersicht aller aktiven Fahrzeuge</p>
         </hgroup>
-        <!-- Platzhalter-Button für später (/LA10/ Fahrzeug anlegen) -->
-        <a href="index.php?seite=fahrzeug_anlegen" role="button">Fahrzeug anlegen</a>
+        <div style="display: flex; gap: 0.75rem;">
+            <a href="index.php?seite=fahrzeug_anlegen" role="button">Fahrzeug anlegen</a>
+            <a href="index.php?seite=archiv" role="button" class="secondary outline">Archiv</a>
+        </div>
     </header>
 
     <!-- Such- und Filterleiste (/LA30/) -->
