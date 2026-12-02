@@ -7,7 +7,7 @@
 <html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fahrzeugbestand - AutoStock</title>
     <!-- Pico CSS laden -->
     <link rel="stylesheet" href="css/pico.min.css">
@@ -17,7 +17,8 @@
     <!-- Kopfbereich mit Navigation -->
     <nav>
         <ul>
-            <li><a href="index.php?seite=fahrzeuge" class="contrast" style="text-decoration: none;"><strong>AutoStock</strong></a></li>        </ul>
+            <li><a href="index.php?seite=fahrzeuge" class="contrast" style="text-decoration: none;"><strong>AutoStock</strong></a></li>
+        </ul>
         <ul>
             <li>Hallo, <?= e($_SESSION['benutzername']) ?> (<?= e($_SESSION['rolle']) ?>)</li>
             <li><a href="index.php?aktion=logout" role="button" class="secondary outline">Abmelden</a></li>
@@ -29,9 +30,12 @@
             <h2>Aktueller Fahrzeugbestand</h2>
             <p>Übersicht aller aktiven Fahrzeuge</p>
         </hgroup>
+
         <div style="display: flex; gap: 0.75rem;">
             <a href="index.php?seite=fahrzeug_anlegen" role="button">Fahrzeug anlegen</a>
-            <a href="index.php?seite=archiv" role="button" class="secondary outline">Archiv</a>
+            <?php if (hatRolle(['gf', 'admin'])): ?>
+                <a href="index.php?seite=archiv" role="button" class="secondary outline">Archiv</a>
+            <?php endif; ?>
         </div>
     </header>
 
@@ -119,13 +123,16 @@
                         <a href="index.php?seite=fahrzeug_bearbeiten&id=<?= e($auto['id']) ?>" role="button" class="outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem; margin-bottom: 0;">
                             Bearbeiten
                         </a>
-                        <form action="index.php?aktion=fahrzeugLoeschen" method="POST" style="margin: 0;" onsubmit="return confirm('Soll dieses Fahrzeug wirklich gelöscht werden?');">
-                            <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
-                            <input type="hidden" name="id" value="<?= e($auto['id']) ?>">
-                            <button type="submit" class="secondary outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem; margin-bottom: 0; color: #b71c1c; border-color: #b71c1c;">
-                                Löschen
-                            </button>
-                        </form>
+
+                        <?php if (hatRolle(['gf', 'admin'])): ?>
+                            <form action="index.php?aktion=fahrzeugLoeschen" method="POST" style="margin: 0;" onsubmit="return confirm('Soll dieses Fahrzeug wirklich archiviert werden?');">
+                                <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
+                                <input type="hidden" name="id" value="<?= e($auto['id']) ?>">
+                                <button type="submit" class="secondary outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem; margin-bottom: 0; color: #b71c1c; border-color: #b71c1c;">
+                                    Archivieren
+                                </button>
+                            </form>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

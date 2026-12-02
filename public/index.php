@@ -47,12 +47,12 @@ if ($aktion !== '') {
             break;
 
         case 'fahrzeugLoeschen':
-            requireLogin();
+            requireRolle(['gf', 'admin']);
             $fahrzeugController->loeschen();
             break;
 
         case 'fahrzeugWiederherstellen':
-            requireLogin();
+            requireRolle(['gf', 'admin']);
             $fahrzeugController->wiederherstellen();
             break;
 
@@ -93,10 +93,9 @@ if ($aktion !== '') {
             break;
 
         case 'archiv':
-            requireLogin();
+            requireRolle(['gf', 'admin']);
             $fahrzeugController->archivAnzeigen();
             break;
-
 
         default:
             http_response_code(404);

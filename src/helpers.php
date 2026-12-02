@@ -21,3 +21,27 @@ function csrfToken() {                    // gegen CSRF
 function checkCsrf() {
     if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) exit('Ungültige Anfrage');
 }
+
+/**
+ * Prüft, ob der aktuell eingeloggte Benutzer eine der erlaubten Rollen hat.
+ */
+function hatRolle(array $erlaubteRollen): bool {
+    $aktuelleRolle = $_SESSION['rolle'] ?? '';
+    return in_array($aktuelleRolle, $erlaubteRollen, true);
+}
+
+/**
+ * Erzwingt eine bestimmte Rolle (serverseitiger Schutz).
+ * Bei fehlender Berechtigung wird der Zugriff mit HTTP 403 blockiert.
+ */
+function requireRolle(array $erlaubteRollen): void {
+    requireLogin();
+
+    if (!hatRolle($erlaubteRollen)) {
+        http_response_code(403);
+        echo '<h1>403 - Zugriff verweigert</h1>';
+        echo '<p>Du hast nicht die erforderlichen Rechte für diese Aktion.</p>';
+        echo '<a href="index.php?seite=fahrzeuge">Zurück zur Übersicht</a>';
+        exit;
+    }
+}
