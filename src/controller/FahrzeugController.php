@@ -15,13 +15,15 @@ class FahrzeugController {
      * Holt alle Fahrzeuge und lädt die Übersichtsseite.
      */
     public function listeAnzeigen() {
-        // 1. Daten aus der Datenbank holen
-        $fahrzeuge = $this->fahrzeugModel->alleAbrufen();
+        $filter = [
+            'status'    => trim($_GET['status'] ?? ''),
+            'marke'     => trim($_GET['marke'] ?? ''),
+            'max_preis' => trim($_GET['max_preis'] ?? '')
+        ];
 
-        // 2. Die View laden.
-        // Da wir die View hier per 'require' einbinden, steht die Variable $fahrzeuge
-        // in der HTML-Datei automatisch zur Verfügung!
+        $fahrzeuge = $this->fahrzeugModel->alleAbrufen($filter);
         $csrfToken = csrfToken();
+
         require __DIR__ . '/../view/fahrzeuge.php';
     }
 

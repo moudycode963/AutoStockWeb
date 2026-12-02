@@ -20,18 +20,39 @@ class FahrzeugModel
      * Holt alle aktiven Fahrzeuge aus der Datenbank.
      * Erfüllt /LA10/ (Anzeigen) und /LA11/ (Löschen nur wiederherstellbar).
      */
-    public function alleAbrufen()
-    {
-        // WICHTIG: Wir holen nur Fahrzeuge, bei denen geloescht_am NULL ist (Soft-Delete)
-        // Wir sortieren sie nach dem Ankaufsdatum, die neuesten zuerst.
-        $sql = "SELECT * FROM fahrzeug WHERE geloescht_am IS NULL ORDER BY ankaufsdatum DESC";
-        $stmt = $this->db->prepare($sql);
-        $stmt->execute();
+    /**
+     * Holt Fahrzeuge aus der Datenbank, optional gefiltert nach Marke, Status oder Preis (/LA30/).
+     */
+    public function alleAbrufen($filter = []) {
+        $sql = "SELECT * FROM fahrzeug WHERE geloescht_am IS NULL";
+        $params = [];
 
-        // fetchAll() gibt uns ein Array mit allen gefundenen Autos zurück
+        // 1. Filter: Marke (Teilsuche)
+        if (!empty($filter['marke'])) {
+            $sql .= " AND marke LIKE :marke";
+            $params[':marke'] = '%' . $filter['marke'] . '%';
+        }
+
+        // 2. Filter: Status (exakte Übereinstimmung)
+        if (!empty($filter['status'])) {
+            $sql .= " AND status = :status";
+            $params[':status'] = $filter['status'];
+        }
+
+        // 3. Filter: Maximaler Preis (Fallback auf Ankaufspreis, falls Verkaufspreis NULL ist)
+        if (!empty($filter['max_preis']) && $filter['max_preis'] > 0) {
+            $sql .= " AND (verkaufspreis <= :preis_vk OR (verkaufspreis IS NULL AND ankaufspreis <= :preis_ak))";
+            $params[':preis_vk'] = $filter['max_preis'];
+            $params[':preis_ak'] = $filter['max_preis'];
+        }
+
+        $sql .= " ORDER BY ankaufsdatum DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
         return $stmt->fetchAll();
     }
-
     /*
      *  ANforderung /LA10/ mit SQL-Injection schutzt
      *  FahrzeugeAnlegen

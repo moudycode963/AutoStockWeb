@@ -34,6 +34,40 @@
         <a href="index.php?seite=fahrzeug_anlegen" role="button">Fahrzeug anlegen</a>
     </header>
 
+    <!-- Such- und Filterleiste (/LA30/) -->
+    <form action="index.php" method="GET" style="margin-bottom: 2rem; padding: 1rem; background-color: var(--pico-card-background-color); border-radius: var(--pico-border-radius); box-shadow: var(--pico-box-shadow);">
+        <input type="hidden" name="seite" value="fahrzeuge">
+
+        <div class="grid">
+            <div>
+                <label for="marke">Marke</label>
+                <input type="text" id="marke" name="marke" placeholder="z.B. Volkswagen" value="<?= e($filter['marke'] ?? '') ?>">
+            </div>
+
+            <div>
+                <label for="status">Status</label>
+                <select id="status" name="status">
+                    <option value="">Alle anzeigen</option>
+                    <option value="Angekauft" <?= ($filter['status'] ?? '') === 'Angekauft' ? 'selected' : '' ?>>Angekauft</option>
+                    <option value="In Aufbereitung" <?= ($filter['status'] ?? '') === 'In Aufbereitung' ? 'selected' : '' ?>>In Aufbereitung</option>
+                    <option value="Verfügbar" <?= ($filter['status'] ?? '') === 'Verfügbar' ? 'selected' : '' ?>>Verfügbar</option>
+                    <option value="Reserviert" <?= ($filter['status'] ?? '') === 'Reserviert' ? 'selected' : '' ?>>Reserviert</option>
+                    <option value="Verkauft" <?= ($filter['status'] ?? '') === 'Verkauft' ? 'selected' : '' ?>>Verkauft</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="max_preis">Max. Preis (€)</label>
+                <input type="number" id="max_preis" name="max_preis" placeholder="Beliebig" step="500" min="0" value="<?= e($filter['max_preis'] ?? '') ?>">
+            </div>
+
+            <div style="display: flex; align-items: flex-end; gap: 0.5rem;">
+                <button type="submit" style="margin-bottom: 0;">Filtern</button>
+                <a href="index.php?seite=fahrzeuge" role="button" class="secondary outline" style="margin-bottom: 0;">Reset</a>
+            </div>
+        </div>
+    </form>
+
     <!-- Die Tabelle für die Fahrzeuge -->
     <figure>
         <table class="striped">
