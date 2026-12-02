@@ -46,6 +46,11 @@ if ($aktion !== '') {
             $fahrzeugController->bearbeitenSpeichern();
             break;
 
+        case 'fahrzeugLoeschen':
+            requireLogin();
+            $fahrzeugController->loeschen();
+            break;
+
         default:
             http_response_code(404);
             die("Unbekannte Aktion.");

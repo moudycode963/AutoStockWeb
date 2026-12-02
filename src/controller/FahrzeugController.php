@@ -21,6 +21,7 @@ class FahrzeugController {
         // 2. Die View laden.
         // Da wir die View hier per 'require' einbinden, steht die Variable $fahrzeuge
         // in der HTML-Datei automatisch zur Verfügung!
+        $csrfToken = csrfToken();
         require __DIR__ . '/../view/fahrzeuge.php';
     }
 
@@ -173,4 +174,21 @@ class FahrzeugController {
             $this->bearbeitenAnzeigen($id, 'Fehler beim Speichern der Änderungen.');
         }
     }
+
+    /**
+     * Führt den Soft-Delete für ein Fahrzeug aus (/LA11/).
+     */
+    public function loeschen() {
+        checkCsrf();
+
+        $id = (int) ($_POST['id'] ?? 0);
+
+        if ($id > 0) {
+            $this->fahrzeugModel->fahrzeugLoeschen($id);
+        }
+
+        header('Location: index.php?seite=fahrzeuge');
+        exit;
+    }
+
 }

@@ -1,6 +1,7 @@
 <?php
 /** @var array $fahrzeuge */
 /** @var array $filter */
+/** @var string $csrfToken */
 ?>
 <!DOCTYPE html>
 <html lang="de" data-theme="light">
@@ -78,10 +79,18 @@
                             <em style="color: grey;">Noch offen</em>
                         <?php endif; ?>
                     </td>
-                    <td>
-                        <a href="index.php?seite=fahrzeug_bearbeiten&id=<?= e($auto['id']) ?>" role="button" class="outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem;">
+
+                    <td style="display: flex; gap: 0.5rem; align-items: center;">
+                        <a href="index.php?seite=fahrzeug_bearbeiten&id=<?= e($auto['id']) ?>" role="button" class="outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem; margin-bottom: 0;">
                             Bearbeiten
                         </a>
+                        <form action="index.php?aktion=fahrzeugLoeschen" method="POST" style="margin: 0;" onsubmit="return confirm('Soll dieses Fahrzeug wirklich gelöscht werden?');">
+                            <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
+                            <input type="hidden" name="id" value="<?= e($auto['id']) ?>">
+                            <button type="submit" class="secondary outline" style="padding: 0.25rem 0.75rem; font-size: 0.875rem; margin-bottom: 0; color: #b71c1c; border-color: #b71c1c;">
+                                Löschen
+                            </button>
+                        </form>
                     </td>
                 </tr>
             <?php endforeach; ?>

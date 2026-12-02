@@ -102,4 +102,16 @@ class FahrzeugModel
         ]);
     }
 
+    /**
+     * Markiert ein Fahrzeug als gelöscht (Soft-Delete /LA11/).
+     */
+    public function fahrzeugLoeschen($id) {
+        $sql = "UPDATE fahrzeug 
+                SET geloescht_am = NOW() 
+                WHERE id = :id AND geloescht_am IS NULL";
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([':id' => $id]);
+    }
+
 }
