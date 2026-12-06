@@ -158,4 +158,36 @@ class FahrzeugModel
         return $stmt->execute([':id' => $id]);
     }
 
+    /**
+     * Protokolliert einen Statuswechsel in der Tabelle statuswechsel (/LA23/).
+     */
+    public function statusWechselProtokollieren(int $fahrzeugId, ?string $vonStatus, string $nachStatus, int $benutzerId): bool {
+        $sql = "INSERT INTO statuswechsel (fahrzeug_id, benutzer_id, von_status, nach_status)
+                VALUES (:fahrzeug_id, :benutzer_id, :von_status, :nach_status)";
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            ':fahrzeug_id' => $fahrzeugId,
+            ':benutzer_id' => $benutzerId,
+            ':von_status'  => $vonStatus,
+            ':nach_status' => $nachStatus
+        ]);
+    }
+
+    /**
+     * Ruft die Status-Historie eines Fahrzeugs inkl. Benutzername ab (/LA23/).
+     */
+    public function historieAbrufen(int $fahrzeugId): array {
+        $sql = "SELECT s.von_status, s.nach_status, s.zeitpunkt, b.benutzername
+                FROM statuswechsel s
+                JOIN benutzer b ON s.benutzer_id = b.id
+                WHERE s.fahrzeug_id = :fahrzeug_id
+                ORDER BY s.zeitpunkt DESC, s.id DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':fahrzeug_id' => $fahrzeugId]);
+
+        return $stmt->fetchAll();
+    }
+
 }

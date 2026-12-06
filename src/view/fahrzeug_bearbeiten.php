@@ -98,6 +98,37 @@
 
             <button type="submit" style="margin-top: 1rem;">Änderungen speichern</button>
         </form>
+        <section style="margin-top: 3rem;">
+            <h3>Status-Historie</h3>
+            <figure>
+                <table class="striped">
+                    <thead>
+                    <tr>
+                        <th>Zeitpunkt</th>
+                        <th>Von Status</th>
+                        <th>Nach Status</th>
+                        <th>Geändert von</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($historie as $eintrag): ?>
+                        <tr>
+                            <td><?= date('d.m.Y H:i', strtotime($eintrag['zeitpunkt'])) ?> Uhr</td>
+                            <td><kbd><?= e($eintrag['von_status'] ?? 'Neuanlage') ?></kbd></td>
+                            <td><kbd><?= e($eintrag['nach_status']) ?></kbd></td>
+                            <td><?= e($eintrag['benutzername']) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+
+                    <?php if (empty($historie)): ?>
+                        <tr>
+                            <td colspan="4" style="text-align: center;">Bisher wurden keine Statuswechsel protokolliert.</td>
+                        </tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </figure>
+        </section>
     </article>
 </main>
 </body>
