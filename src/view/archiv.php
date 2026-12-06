@@ -9,17 +9,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fahrzeugarchiv - AutoStock</title>
     <link rel="stylesheet" href="css/pico.min.css">
+    <link rel="stylesheet" href="css/custom.css">
 </head>
 <body>
 <main class="container">
-    <nav>
-        <ul>
-            <li><a href="index.php?seite=fahrzeuge" class="contrast"><strong>AutoStock</strong></a></li>
-        </ul>
-        <ul>
-            <li><a href="index.php?seite=fahrzeuge" role="button" class="secondary outline">Zurück zum Bestand</a></li>
-        </ul>
-    </nav>
+    <?php require __DIR__ . '/partials/nav.php'; ?>
 
     <header style="margin-top: 2rem; margin-bottom: 2rem;">
         <hgroup>

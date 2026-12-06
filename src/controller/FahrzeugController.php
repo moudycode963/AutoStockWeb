@@ -40,6 +40,7 @@ class FahrzeugController {
     public function anlegenSpeichern() {
         checkCsrf();
 
+        $fin           = strtoupper(trim($_POST['fin'] ?? ''));
         $marke         = trim($_POST['marke'] ?? '');
         $modell        = trim($_POST['modell'] ?? '');
         $erstzulassung = $_POST['erstzulassung'] ?? '';
@@ -47,12 +48,19 @@ class FahrzeugController {
         $kraftstoff    = $_POST['kraftstoff'] ?? '';
         $ankaufspreis  = $_POST['ankaufspreis'] ?? 0;
 
-        if (empty($marke) || empty($modell) || empty($erstzulassung) || empty($kraftstoff)) {
-            $this->anlegenAnzeigen('Bitte fülle alle Pflichtfelder (Marke, Modell, Erstzulassung, Kraftstoff) aus.');
+        // Serverseitige Validierung
+        if (empty($fin) || empty($marke) || empty($modell) || empty($erstzulassung) || empty($kraftstoff)) {
+            $this->anlegenAnzeigen('Bitte fülle alle Pflichtfelder (FIN, Marke, Modell, Erstzulassung, Kraftstoff) aus.');
+            return;
+        }
+
+        if (strlen($fin) !== 17) {
+            $this->anlegenAnzeigen('Die FIN muss genau 17 Zeichen lang sein.');
             return;
         }
 
         $erfolg = $this->fahrzeugModel->fahrzeugAnlegen(
+            $fin,
             $marke,
             $modell,
             $erstzulassung,
@@ -65,7 +73,7 @@ class FahrzeugController {
             header('Location: index.php?seite=fahrzeuge');
             exit;
         } else {
-            $this->anlegenAnzeigen('Ein Datenbankfehler ist aufgetreten. Bitte versuche es erneut.');
+            $this->anlegenAnzeigen('Speichern fehlgeschlagen – diese FIN existiert möglicherweise bereits im Bestand.');
         }
     }
 

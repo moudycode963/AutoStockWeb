@@ -57,23 +57,25 @@ class FahrzeugModel
      *  ANforderung /LA10/ mit SQL-Injection schutzt
      *  FahrzeugeAnlegen
      */
-    public function fahrzeugAnlegen($marke, $modell, $erstzulassung, $kilometer, $kraftstoff, $ankaufspreis) {
-        // Wir setzen den Status standardmäßig hart auf 'Angekauft' - das ist der Start des Workflows!
-        $sql = "INSERT INTO fahrzeug (marke, modell, erstzulassung, kilometerstand, kraftstoff, ankaufspreis, status,ankaufsdatum) 
-                VALUES (:marke, :modell, :erstzulassung, :kilometer, :kraftstoff, :ankaufspreis, 'Angekauft', CURRENT_DATE())";
+    public function fahrzeugAnlegen($fin, $marke, $modell, $erstzulassung, $kilometer, $kraftstoff, $ankaufspreis) {
+        $sql = "INSERT INTO fahrzeug (fin, marke, modell, erstzulassung, kilometerstand, kraftstoff, ankaufspreis, ankaufsdatum, status)
+                VALUES (:fin, :marke, :modell, :erstzulassung, :kilometerstand, :kraftstoff, :ankaufspreis, CURDATE(), 'Angekauft')";
 
-        // Prepare Statement
         $stmt = $this->db->prepare($sql);
 
-        // Die Werte sicher an die Platzhalter binden und ausführen
-        return $stmt->execute([
-            ':marke'         => $marke,
-            ':modell'        => $modell,
-            ':erstzulassung' => $erstzulassung,
-            ':kilometer'     => $kilometer,
-            ':kraftstoff'    => $kraftstoff,
-            ':ankaufspreis'  => $ankaufspreis
-        ]);
+        try {
+            return $stmt->execute([
+                ':fin'            => $fin,
+                ':marke'          => $marke,
+                ':modell'         => $modell,
+                ':erstzulassung'  => $erstzulassung,
+                ':kilometerstand' => $kilometer,
+                ':kraftstoff'     => $kraftstoff,
+                ':ankaufspreis'   => $ankaufspreis
+            ]);
+        } catch (PDOException $e) {
+            return false; // z. B. bei doppelter FIN (UNIQUE Constraint)
+        }
     }
 
     /**

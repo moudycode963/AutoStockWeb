@@ -12,6 +12,8 @@ error_reporting(E_ALL);
 require_once __DIR__ . '/../src/helpers.php';
 require_once __DIR__ . '/../src/controller/AuthController.php';
 require_once __DIR__ . '/../src/controller/FahrzeugController.php';
+require_once __DIR__ . '/../src/controller/BenutzerController.php';
+
 
 // 4. URL-Parameter auslesen (mit Null-Koaleszenz-Operator '??' für Standardwerte)
 $seite  = $_GET['seite'] ?? 'login';
@@ -20,6 +22,7 @@ $aktion = $_GET['aktion'] ?? '';
 // 5. Controller bereitstellen
 $authController = new AuthController();
 $fahrzeugController = new FahrzeugController();
+$benutzerController = new BenutzerController();
 
 // ==============================================================================
 // DER ROUTER (Front-Controller Pattern)
@@ -54,6 +57,15 @@ if ($aktion !== '') {
         case 'fahrzeugWiederherstellen':
             requireRolle(['gf', 'admin']);
             $fahrzeugController->wiederherstellen();
+            break;
+        case 'benutzerAnlegen':
+            requireRolle(['gf']);
+            $benutzerController->anlegen();
+            break;
+
+        case 'passwortZuruecksetzen':
+            requireRolle(['gf']);
+            $benutzerController->passwortZuruecksetzen();
             break;
 
         default:
@@ -95,6 +107,11 @@ if ($aktion !== '') {
         case 'archiv':
             requireRolle(['gf', 'admin']);
             $fahrzeugController->archivAnzeigen();
+            break;
+
+        case 'benutzer':
+            requireRolle(['gf']);
+            $benutzerController->listeAnzeigen();
             break;
 
         default:

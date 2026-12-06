@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-width=1.0">
-    <title>Fahrzeug anlegen - AutoStock</title>
+    <title>Fahrzeug anlegen - AutoStockWeb</title>
     <link rel="stylesheet" href="css/pico.min.css">
 </head>
 <body>
@@ -33,7 +33,11 @@
 
         <!-- Das Formular schickt die Daten an unsere Aktion 'fahrzeugSpeichern' -->
         <form action="index.php?aktion=fahrzeugSpeichern" method="POST">
-
+            <div>
+                <label for="fin">FIN (Fahrgestellnummer, 17 Zeichen) *</label>
+                <input type="text" id="fin" name="fin" required minlength="17" maxlength="17"
+                       placeholder="z.B. WVWZZZ1JZXW000001" style="text-transform: uppercase;">
+            </div>
             <!-- Unser CSRF-Sicherheits-Token (Pflicht für die IHK!) -->
             <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
 

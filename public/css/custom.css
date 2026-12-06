@@ -1,0 +1,143 @@
+/* public/css/custom.css */
+body {
+    background-color: #f8fafc;
+}
+
+/* Saubere Top-Navigation wie im Mockup */
+.topbar {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 2rem;
+}
+
+.topbar nav {
+    align-items: center;
+}
+
+.topbar .brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #0f172a;
+    text-decoration: none;
+    margin-right: 1.5rem;
+}
+
+.topbar .nav-link {
+    color: #475569;
+    text-decoration: none;
+    padding: 0.75rem 0.25rem;
+    border-bottom: 2px solid transparent;
+    font-weight: 500;
+}
+
+.topbar .nav-link:hover {
+    color: #0f172a;
+}
+
+.topbar .nav-link.active {
+    color: #2563eb;
+    border-bottom-color: #2563eb;
+}
+
+/* Seitenkopf: Titel links, Primary-Button rechts */
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+    margin-bottom: 0;
+    font-size: 1.75rem;
+}
+
+/* Gemeinsame weiße Karte für Filter + Tabelle */
+.content-card {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.5rem;
+    padding: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+/* Kompakte Filterleiste */
+.filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 1.25rem;
+}
+
+.filter-bar input,
+.filter-bar select {
+    margin-bottom: 0;
+    flex: 1 1 160px;
+}
+
+.filter-bar button,
+.filter-bar a[role="button"] {
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+/* Tabelle aufräumen */
+.data-table {
+    margin-bottom: 0;
+    font-size: 0.925rem;
+}
+
+.data-table th,
+.data-table td {
+    white-space: nowrap;
+    vertical-align: middle;
+}
+
+.data-table td.num,
+.data-table th.num {
+    text-align: right;
+}
+
+/* Status-Badges (weiche Farben statt schwarzem kbd) */
+.badge {
+    display: inline-block;
+    padding: 0.2rem 0.65rem;
+    border-radius: 9999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.badge-angekauft      { background-color: #f1f5f9; color: #334155; }
+.badge-aufbereitung   { background-color: #dbeafe; color: #1d4ed8; }
+.badge-verfuegbar     { background-color: #dcfce7; color: #15803d; }
+.badge-reserviert     { background-color: #fef3c7; color: #b45309; }
+.badge-verkauft       { background-color: #fee2e2; color: #b91c1c; }
+
+/* Ruhige Text-Links in der Aktionen-Spalte */
+.action-links {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.action-link {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0;
+    color: #2563eb;
+    font-size: 0.9rem;
+    cursor: pointer;
+    text-decoration: none;
+    width: auto;
+}
+
+.action-link:hover {
+    text-decoration: underline;
+}
+
+.action-link.danger {
+    color: #b91c1c;
+}
