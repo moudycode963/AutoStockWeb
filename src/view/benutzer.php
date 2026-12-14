@@ -70,7 +70,6 @@
                 <th>ID</th>
                 <th>Benutzername</th>
                 <th>Rolle</th>
-                <th>Erstellt am</th>
                 <th>Passwort zurücksetzen</th>
             </tr>
             </thead>
@@ -80,7 +79,6 @@
                     <td><?= e($user['id']) ?></td>
                     <td><strong><?= e($user['benutzername']) ?></strong></td>
                     <td><kbd><?= e($user['rolle']) ?></kbd></td>
-                    <td><?= date('d.m.Y', strtotime($user['erstellt_am'])) ?></td>
                     <td>
                         <form action="index.php?aktion=passwortZuruecksetzen" method="POST" style="display: flex; gap: 0.5rem; margin: 0;">
                             <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
