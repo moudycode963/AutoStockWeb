@@ -31,8 +31,8 @@ class AuthController {
         // 1. CSRF-Schutz aufrufen (aus helpers.php)
         checkCsrf();
 
-        $benutzername = trim($_POST['benutzername'] ?? '');
-        $passwort = $_POST['passwort'] ?? '';
+        $benutzername = eingabe($_POST, 'benutzername');
+        $passwort = is_string($_POST['passwort'] ?? null) ? $_POST['passwort'] : '';
 
         // 2. Grundlegende Validierung
         if (empty($benutzername) || empty($passwort)) {
@@ -69,6 +69,8 @@ class AuthController {
      * Meldet den Benutzer ab und zerstört die Session.
      */
     public function logout() {
+        checkCsrf();
+
         // Session-Array leeren
         $_SESSION = [];
 

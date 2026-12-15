@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Fahrzeugbestandsverwaltung – Testdaten
--- Datei: sql/02_testdaten.sql
+-- Datei: sql/testdaten.sql
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -9,10 +9,10 @@ SET NAMES utf8mb4;
 -- 1. Benutzer (Alle haben das Passwort: 'passwort')
 -- ---------------------------------------------------------------------
 INSERT INTO benutzer (id, benutzername, passwort_hash, rolle, aktiv) VALUES
-                                                                         (1, 'gf_meier', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'gf', 1),
-                                                                         (2, 'vk_schmidt', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'verkaeufer', 1),
-                                                                         (3, 'vk_weber', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'verkaeufer', 1),
-                                                                         (4, 'azubi_jan', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'verkaeufer', 0); -- Inaktiver Account zum Testen
+                                                                         (1, 'gf_meier', '$2y$12$/mganrJrwVmb6Dp7dXpBo.R7s2KafvkHtjIuIPiHP42kldlhvcJ4q', 'gf', 1),
+                                                                         (2, 'vk_schmidt', '$2y$12$/mganrJrwVmb6Dp7dXpBo.R7s2KafvkHtjIuIPiHP42kldlhvcJ4q', 'verkaeufer', 1),
+                                                                         (3, 'vk_weber', '$2y$12$/mganrJrwVmb6Dp7dXpBo.R7s2KafvkHtjIuIPiHP42kldlhvcJ4q', 'verkaeufer', 1),
+                                                                         (4, 'azubi_jan', '$2y$12$/mganrJrwVmb6Dp7dXpBo.R7s2KafvkHtjIuIPiHP42kldlhvcJ4q', 'verkaeufer', 0); -- Inaktiver Account zum Testen
 
 -- ---------------------------------------------------------------------
 -- 2. Fahrzeuge (Decken alle Status und Filter-Szenarien ab)
@@ -37,6 +37,9 @@ INSERT INTO fahrzeug (id, fin, marke, modell, erstzulassung, kilometerstand, kra
 -- 3. Statuswechsel (Die Historie für Nachvollziehbarkeit)
 -- ---------------------------------------------------------------------
 INSERT INTO statuswechsel (fahrzeug_id, benutzer_id, von_status, nach_status, zeitpunkt) VALUES
+-- Historie für den Golf (Fahrzeug 1): frisch angekauft
+(1, 2, NULL, 'Angekauft', DATE_SUB(CURDATE(), INTERVAL 2 DAY)),
+
 -- Historie für den BMW (Fahrzeug 2): Angekauft -> In Aufbereitung
 (2, 2, NULL, 'Angekauft', DATE_SUB(CURDATE(), INTERVAL 10 DAY)),
 (2, 2, 'Angekauft', 'In Aufbereitung', DATE_SUB(CURDATE(), INTERVAL 8 DAY)),
@@ -46,8 +49,15 @@ INSERT INTO statuswechsel (fahrzeug_id, benutzer_id, von_status, nach_status, ze
 (3, 1, 'Angekauft', 'In Aufbereitung', DATE_SUB(CURDATE(), INTERVAL 24 DAY)),
 (3, 3, 'In Aufbereitung', 'Verfügbar', DATE_SUB(CURDATE(), INTERVAL 20 DAY)),
 
+-- Historie für den Tesla (Fahrzeug 4): Angekauft -> Aufbereitung -> Verfügbar -> Reserviert
+(4, 3, NULL, 'Angekauft', DATE_SUB(CURDATE(), INTERVAL 5 DAY)),
+(4, 3, 'Angekauft', 'In Aufbereitung', DATE_SUB(CURDATE(), INTERVAL 4 DAY)),
+(4, 3, 'In Aufbereitung', 'Verfügbar', DATE_SUB(CURDATE(), INTERVAL 2 DAY)),
+(4, 2, 'Verfügbar', 'Reserviert', DATE_SUB(CURDATE(), INTERVAL 1 DAY)),
+
 -- Historie für den Ford (Fahrzeug 5): Einmal durch den kompletten Prozess
 (5, 2, NULL, 'Angekauft', DATE_SUB(CURDATE(), INTERVAL 40 DAY)),
-(5, 2, 'Angekauft', 'Verfügbar', DATE_SUB(CURDATE(), INTERVAL 35 DAY)), -- Ohne Aufbereitung direkt verfügbar
+(5, 2, 'Angekauft', 'In Aufbereitung', DATE_SUB(CURDATE(), INTERVAL 38 DAY)),
+(5, 2, 'In Aufbereitung', 'Verfügbar', DATE_SUB(CURDATE(), INTERVAL 35 DAY)),
 (5, 3, 'Verfügbar', 'Reserviert', DATE_SUB(CURDATE(), INTERVAL 15 DAY)),
 (5, 3, 'Reserviert', 'Verkauft', DATE_SUB(CURDATE(), INTERVAL 12 DAY));

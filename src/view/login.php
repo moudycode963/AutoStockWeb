@@ -2,7 +2,7 @@
 <html lang="de" data-theme='light'>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - Fahrzeugbestand</title>
     <!-- Pico CSS wird aus dem public-Ordner geladen -->
     <link rel="stylesheet" href="css/pico.min.css">
@@ -20,7 +20,7 @@
     <article>
         <header style="text-align: center;">
             <!-- Das Logo (wird später in der Navigation als Home-Link wiederverwendet) -->
-            <img src="/img/logo.jpg" alt="AutoStock Logo" style="max-height: 80px; margin-bottom: 1rem;">
+            <img src="img/logo.svg" alt="AutoStockWeb" style="height: 64px; margin-bottom: 1rem;">
 
             <h2>Anmeldung</h2>
             <p>Bitte logge dich ein, um den Fahrzeugbestand zu verwalten.</p>

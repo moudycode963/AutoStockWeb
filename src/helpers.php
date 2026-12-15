@@ -8,6 +8,14 @@ function e(?string $text): string {
 }
 
 /**
+ * Liest einen Textwert aus $_GET oder $_POST. Fehlende Werte und Arrays ergeben ''.
+ */
+function eingabe(array $quelle, string $feld): string {
+    $wert = $quelle[$feld] ?? '';
+    return is_string($wert) ? trim($wert) : '';
+}
+
+/**
  * Erzwingt eine aktive Benutzersitzung.
  */
 function requireLogin(): void {
@@ -31,7 +39,7 @@ function csrfToken(): string {
  * Prüft das übermittelte CSRF-Token bei POST-Anfragen.
  */
 function checkCsrf(): void {
-    if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
+    if (empty($_SESSION['csrf']) || !hash_equals($_SESSION['csrf'] ?? '', eingabe($_POST, 'csrf'))) {
         http_response_code(403);
         exit('Ungültige Anfrage');
     }

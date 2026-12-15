@@ -11,19 +11,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fahrzeug bearbeiten - AutoStockWeb</title>
     <link rel="stylesheet" href="css/pico.min.css">
+    <link rel="stylesheet" href="css/custom.css">
 </head>
 <body>
-<main class="container">
-    <nav>
-        <ul>
-            <li><a href="index.php?seite=fahrzeuge" class="contrast"><strong>AutoStock</strong></a></li>
-        </ul>
-        <ul>
-            <li><a href="index.php?seite=fahrzeuge" role="button" class="secondary outline">Zurück zur Übersicht</a></li>
-        </ul>
-    </nav>
+<?php require __DIR__ . '/partials/nav.php'; ?>
 
-    <article style="margin-top: 2rem;">
+<main class="container">
+    <a href="index.php?seite=fahrzeuge">&larr; Zurück zur Übersicht</a>
+
+    <article style="margin-top: 1rem;">
         <header>
             <h2>Fahrzeug bearbeiten: <?= e($fahrzeug['marke'] . ' ' . $fahrzeug['modell']) ?></h2>
             <p>Aktueller Status: <strong><?= e($fahrzeug['status']) ?></strong></p>
@@ -66,7 +62,7 @@
                 <div>
                     <label for="kraftstoff">Kraftstoff *</label>
                     <select id="kraftstoff" name="kraftstoff" required>
-                        <?php foreach (['Benzin', 'Diesel', 'Elektro', 'Hybrid'] as $art): ?>
+                        <?php foreach (FahrzeugRegeln::KRAFTSTOFFE as $art): ?>
                             <option value="<?= e($art) ?>" <?= $fahrzeug['kraftstoff'] === $art ? 'selected' : '' ?>>
                                 <?= e($art) ?>
                             </option>
