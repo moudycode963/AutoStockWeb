@@ -2,6 +2,7 @@
 // src/controller/FahrzeugController.php
 
 require_once __DIR__ . '/../model/FahrzeugModel.php';
+require_once __DIR__ . '/../FahrzeugRegeln.php';
 
 class FahrzeugController {
     private $fahrzeugModel;
@@ -15,9 +16,9 @@ class FahrzeugController {
      */
     public function listeAnzeigen() {
         $filter = [
-            'status'    => trim($_GET['status'] ?? ''),
-            'marke'     => trim($_GET['marke'] ?? ''),
-            'max_preis' => trim($_GET['max_preis'] ?? '')
+            'status'    => eingabe($_GET, 'status'),
+            'marke'     => eingabe($_GET, 'marke'),
+            'max_preis' => eingabe($_GET, 'max_preis')
         ];
 
         $fahrzeuge = $this->fahrzeugModel->alleAbrufen($filter);
@@ -29,9 +30,27 @@ class FahrzeugController {
     /**
      * Zeigt das leere Formular zum Anlegen eines neuen Fahrzeugs an.
      */
-    public function anlegenAnzeigen($fehler = '') {
+    public function anlegenAnzeigen(string $fehler = '', array $eingaben = []): void {
         $csrfToken = csrfToken();
         require __DIR__ . '/../view/fahrzeug_anlegen.php';
+    }
+
+    /**
+     * Liest die Stammdaten aus dem Formular. Leere Zahlenfelder gelten als 0.
+     */
+    private function stammdatenAusFormular(): array {
+        $kilometer = eingabe($_POST, 'kilometerstand');
+        $ankauf    = eingabe($_POST, 'ankaufspreis');
+
+        return [
+            'marke'          => eingabe($_POST, 'marke'),
+            'modell'         => eingabe($_POST, 'modell'),
+            'erstzulassung'  => eingabe($_POST, 'erstzulassung'),
+            'kilometerstand' => $kilometer === '' ? '0' : $kilometer,
+            'kraftstoff'     => eingabe($_POST, 'kraftstoff'),
+            'ankaufspreis'   => $ankauf === '' ? '0' : $ankauf,
+            'verkaufspreis'  => eingabe($_POST, 'verkaufspreis'),
+        ];
     }
 
     /**
@@ -40,64 +59,31 @@ class FahrzeugController {
     public function anlegenSpeichern() {
         checkCsrf();
 
-        $fin           = strtoupper(trim($_POST['fin'] ?? ''));
-        $marke         = trim($_POST['marke'] ?? '');
-        $modell        = trim($_POST['modell'] ?? '');
-        $erstzulassung = $_POST['erstzulassung'] ?? '';
-        $kilometer     = $_POST['kilometerstand'] ?? 0;
-        $kraftstoff    = $_POST['kraftstoff'] ?? '';
-        $ankaufspreis  = $_POST['ankaufspreis'] ?? 0;
+        $fin   = strtoupper(eingabe($_POST, 'fin'));
+        $daten = $this->stammdatenAusFormular();
 
         // Serverseitige Validierung
-        if (empty($fin) || empty($marke) || empty($modell) || empty($erstzulassung) || empty($kraftstoff)) {
-            $this->anlegenAnzeigen('Bitte fülle alle Pflichtfelder (FIN, Marke, Modell, Erstzulassung, Kraftstoff) aus.');
+        $fehler = FahrzeugRegeln::pruefeFin($fin) ?? FahrzeugRegeln::pruefeStammdaten($daten);
+        if ($fehler !== null) {
+            $this->anlegenAnzeigen($fehler, ['fin' => $fin] + $daten);
             return;
         }
 
-        if (strlen($fin) !== 17) {
-            $this->anlegenAnzeigen('Die FIN muss genau 17 Zeichen lang sein.');
-            return;
-        }
-
-        $erfolg = $this->fahrzeugModel->fahrzeugAnlegen(
-            $fin,
-            $marke,
-            $modell,
-            $erstzulassung,
-            $kilometer,
-            $kraftstoff,
-            $ankaufspreis
-        );
+        $erfolg = $this->fahrzeugModel->fahrzeugAnlegen($fin, $daten, (int) $_SESSION['benutzer_id']);
 
         if ($erfolg) {
             header('Location: index.php?seite=fahrzeuge');
             exit;
-        } else {
-            $this->anlegenAnzeigen('Speichern fehlgeschlagen – diese FIN existiert möglicherweise bereits im Bestand.');
         }
-    }
 
-    /**
-     * Definiert die erlaubten Status-Übergänge (Geschäftslogik /LA20/).
-     * Ausnahme: Verkauft -> Verfügbar ist exklusiv für die Rolle 'gf' erlaubt.
-     */
-    private function erlaubteStatusUebergaenge(string $aktuellerStatus): array {
-        $uebergaenge = [
-            'Angekauft'       => ['Angekauft', 'In Aufbereitung'],
-            'In Aufbereitung' => ['In Aufbereitung', 'Verfügbar'],
-            'Verfügbar'       => ['Verfügbar', 'In Aufbereitung', 'Reserviert', 'Verkauft'],
-            'Reserviert'      => ['Reserviert', 'Verfügbar', 'Verkauft'],
-            'Verkauft'        => hatRolle(['gf']) ? ['Verkauft', 'Verfügbar'] : ['Verkauft'],
-        ];
-
-        return $uebergaenge[$aktuellerStatus] ?? [$aktuellerStatus];
+        $this->anlegenAnzeigen('Diese FIN existiert bereits im Bestand oder im Archiv.', ['fin' => $fin] + $daten);
     }
 
     /**
      * Zeigt das vorausgefüllte Formular zum Bearbeiten eines Fahrzeugs an.
      */
     public function bearbeitenAnzeigen($id = null, $fehler = '') {
-        $id = (int) ($id ?? $_GET['id'] ?? 0);
+        $id = (int) ($id ?? eingabe($_GET, 'id'));
         $fahrzeug = $this->fahrzeugModel->fahrzeugAbrufen($id);
 
         if (!$fahrzeug) {
@@ -106,7 +92,7 @@ class FahrzeugController {
         }
 
         $csrfToken = csrfToken();
-        $erlaubteStatus = $this->erlaubteStatusUebergaenge($fahrzeug['status']);
+        $erlaubteStatus = FahrzeugRegeln::erlaubteStatusUebergaenge($fahrzeug['status'], hatRolle(['gf']));
         $historie = $this->fahrzeugModel->historieAbrufen((int) $fahrzeug['id']);
 
         require __DIR__ . '/../view/fahrzeug_bearbeiten.php';
@@ -118,15 +104,9 @@ class FahrzeugController {
     public function bearbeitenSpeichern() {
         checkCsrf();
 
-        $id            = (int) ($_POST['id'] ?? 0);
-        $marke         = trim($_POST['marke'] ?? '');
-        $modell        = trim($_POST['modell'] ?? '');
-        $erstzulassung = $_POST['erstzulassung'] ?? '';
-        $kilometer     = $_POST['kilometerstand'] ?? 0;
-        $kraftstoff    = $_POST['kraftstoff'] ?? '';
-        $ankaufspreis  = $_POST['ankaufspreis'] ?? 0;
-        $verkaufspreis = $_POST['verkaufspreis'] ?? null;
-        $neuerStatus   = $_POST['status'] ?? '';
+        $id          = (int) eingabe($_POST, 'id');
+        $neuerStatus = eingabe($_POST, 'status');
+        $daten       = $this->stammdatenAusFormular();
 
         $aktuellesFahrzeug = $this->fahrzeugModel->fahrzeugAbrufen($id);
         if (!$aktuellesFahrzeug) {
@@ -134,49 +114,30 @@ class FahrzeugController {
             exit;
         }
 
-        if (empty($marke) || empty($modell) || empty($erstzulassung) || empty($kraftstoff)) {
-            $this->bearbeitenAnzeigen($id, 'Bitte fülle alle Pflichtfelder (Marke, Modell, Erstzulassung, Kraftstoff) aus.');
+        $fehler = FahrzeugRegeln::pruefeStammdaten($daten);
+        if ($fehler !== null) {
+            $this->bearbeitenAnzeigen($id, $fehler);
             return;
         }
 
         // Serverseitige Workflow-Prüfung (/LA20/)
-        $erlaubteStatus = $this->erlaubteStatusUebergaenge($aktuellesFahrzeug['status']);
+        $erlaubteStatus = FahrzeugRegeln::erlaubteStatusUebergaenge($aktuellesFahrzeug['status'], hatRolle(['gf']));
         if (!in_array($neuerStatus, $erlaubteStatus, true)) {
             $this->bearbeitenAnzeigen($id, 'Ungültiger Statuswechsel! Dieser Übergang ist im Workflow nicht erlaubt.');
             return;
         }
 
-        $erfolg = $this->fahrzeugModel->fahrzeugAktualisieren(
+        // Speichert Stammdaten und Historien-Eintrag (/LA23/) gemeinsam
+        $this->fahrzeugModel->fahrzeugAktualisieren(
             $id,
-            $marke,
-            $modell,
-            $erstzulassung,
-            $kilometer,
-            $kraftstoff,
-            $ankaufspreis,
-            $verkaufspreis,
-            $neuerStatus
+            $daten,
+            $aktuellesFahrzeug['status'],
+            $neuerStatus,
+            (int) $_SESSION['benutzer_id']
         );
 
-        if ($erfolg) {
-            // Statuswechsel protokollieren (/LA23/)
-            if ($neuerStatus !== $aktuellesFahrzeug['status']) {
-                $benutzerId = (int) ($_SESSION['benutzer_id'] ?? 0);
-                if ($benutzerId > 0) {
-                    $this->fahrzeugModel->statusWechselProtokollieren(
-                        (int) $id,
-                        $aktuellesFahrzeug['status'],
-                        $neuerStatus,
-                        $benutzerId
-                    );
-                }
-            }
-
-            header('Location: index.php?seite=fahrzeuge');
-            exit;
-        } else {
-            $this->bearbeitenAnzeigen($id, 'Fehler beim Speichern der Änderungen.');
-        }
+        header('Location: index.php?seite=fahrzeuge');
+        exit;
     }
 
     /**
@@ -185,7 +146,7 @@ class FahrzeugController {
     public function loeschen() {
         checkCsrf();
 
-        $id = (int) ($_POST['id'] ?? 0);
+        $id = (int) eingabe($_POST, 'id');
 
         if ($id > 0) {
             $this->fahrzeugModel->fahrzeugLoeschen($id);
@@ -211,7 +172,7 @@ class FahrzeugController {
     public function wiederherstellen() {
         checkCsrf();
 
-        $id = (int) ($_POST['id'] ?? 0);
+        $id = (int) eingabe($_POST, 'id');
 
         if ($id > 0) {
             $this->fahrzeugModel->fahrzeugWiederherstellen($id);

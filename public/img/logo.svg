@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 80" role="img" aria-label="AutoStockWeb">
+  <rect x="4" y="4" width="72" height="72" rx="16" fill="#0172ad"/>
+  <path d="M15 51v-7c0-3 2-5 5-5.500l5-1 6-8c1.500-2 3.500-3 6-3h9c2.500 0 4.500 1 6 3l6 8 4 1c2.500.6 4 2.500 4 5v7.500h-6a7 7 0 0 0-14 0H34a7 7 0 0 0-14 0z" fill="#fff"/>
+  <path d="M31 37l4-5.500c.6-.8 1.300-1 2.200-1H40V37zM43.500 30.500H46c1 0 1.700.3 2.300 1.100L52 37h-8.500z" fill="#0172ad"/>
+  <circle cx="27" cy="52" r="4.500" fill="#fff"/>
+  <circle cx="53" cy="52" r="4.500" fill="#fff"/>
+  <text x="92" y="51" font-family="system-ui, 'Segoe UI', Arial, sans-serif" font-size="34" font-weight="700" fill="#0f172a">AutoStock<tspan fill="#0172ad">Web</tspan></text>
+</svg>

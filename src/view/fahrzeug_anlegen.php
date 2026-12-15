@@ -2,23 +2,18 @@
 <html lang="de" data-theme="light">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-width=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Fahrzeug anlegen - AutoStockWeb</title>
     <link rel="stylesheet" href="css/pico.min.css">
+    <link rel="stylesheet" href="css/custom.css">
 </head>
 <body>
-<main class="container">
-    <!-- Kleine Navigation oben -->
-    <nav>
-        <ul>
-            <li><a href="index.php?seite=fahrzeuge" class="contrast"><strong>AutoStock</strong></a></li>
-        </ul>
-        <ul>
-            <li><a href="index.php?seite=fahrzeuge" role="button" class="secondary outline">Zurück zur Übersicht</a></li>
-        </ul>
-    </nav>
+<?php require __DIR__ . '/partials/nav.php'; ?>
 
-    <article style="margin-top: 2rem;">
+<main class="container">
+    <a href="index.php?seite=fahrzeuge">&larr; Zurück zur Übersicht</a>
+
+    <article style="margin-top: 1rem;">
         <header>
             <h2>Neues Fahrzeug anlegen</h2>
             <p>Fülle die Stammdaten aus. Der Status wird automatisch auf <strong>"Angekauft"</strong> gesetzt.</p>
@@ -36,7 +31,7 @@
             <div>
                 <label for="fin">FIN (Fahrgestellnummer, 17 Zeichen) *</label>
                 <input type="text" id="fin" name="fin" required minlength="17" maxlength="17"
-                       placeholder="z.B. WVWZZZ1JZXW000001" style="text-transform: uppercase;">
+                       value="<?= e($eingaben['fin'] ?? '') ?>" placeholder="z.B. WVWZZZ1JZXW000001" style="text-transform: uppercase;">
             </div>
             <!-- Unser CSRF-Sicherheits-Token (Pflicht für die IHK!) -->
             <input type="hidden" name="csrf" value="<?= e($csrfToken) ?>">
@@ -45,23 +40,23 @@
             <div class="grid">
                 <div>
                     <label for="marke">Marke *</label>
-                    <input type="text" id="marke" name="marke" placeholder="z.B. Volkswagen" required autofocus>
+                    <input type="text" id="marke" name="marke" value="<?= e($eingaben['marke'] ?? '') ?>" placeholder="z.B. Volkswagen" required autofocus>
                 </div>
                 <div>
                     <label for="modell">Modell *</label>
-                    <input type="text" id="modell" name="modell" placeholder="z.B. Golf VIII" required>
+                    <input type="text" id="modell" name="modell" value="<?= e($eingaben['modell'] ?? '') ?>" placeholder="z.B. Golf VIII" required>
                 </div>
             </div>
 
             <div class="grid">
                 <div>
                     <label for="erstzulassung">Erstzulassung *</label>
-                    <input type="date" id="erstzulassung" name="erstzulassung" required>
+                    <input type="date" id="erstzulassung" name="erstzulassung" value="<?= e($eingaben['erstzulassung'] ?? '') ?>" required>
                 </div>
                 <div>
                     <label for="kilometerstand">Kilometerstand</label>
                     <!-- type="number" verhindert die Eingabe von Buchstaben -->
-                    <input type="number" id="kilometerstand" name="kilometerstand" min="0" value="0">
+                    <input type="number" id="kilometerstand" name="kilometerstand" min="0" value="<?= e($eingaben['kilometerstand'] ?? '0') ?>">
                 </div>
             </div>
 
@@ -69,17 +64,16 @@
                 <div>
                     <label for="kraftstoff">Kraftstoff *</label>
                     <select id="kraftstoff" name="kraftstoff" required>
-                        <option value="" selected disabled>Bitte wählen...</option>
-                        <option value="Benzin">Benzin</option>
-                        <option value="Diesel">Diesel</option>
-                        <option value="Elektro">Elektro</option>
-                        <option value="Hybrid">Hybrid</option>
+                        <option value="" <?= empty($eingaben['kraftstoff']) ? 'selected' : '' ?> disabled>Bitte wählen...</option>
+                        <?php foreach (FahrzeugRegeln::KRAFTSTOFFE as $art): ?>
+                            <option value="<?= e($art) ?>" <?= ($eingaben['kraftstoff'] ?? '') === $art ? 'selected' : '' ?>><?= e($art) ?></option>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div>
                     <label for="ankaufspreis">Ankaufspreis (€)</label>
                     <!-- step="0.01" erlaubt Cent-Beträge -->
-                    <input type="number" id="ankaufspreis" name="ankaufspreis" step="0.01" min="0" value="0.00">
+                    <input type="number" id="ankaufspreis" name="ankaufspreis" step="0.01" min="0" value="<?= e($eingaben['ankaufspreis'] ?? '0.00') ?>">
                 </div>
             </div>
 

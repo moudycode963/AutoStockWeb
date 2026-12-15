@@ -27,12 +27,9 @@ class Datenbank {
             PDO::ATTR_EMULATE_PREPARES => false,
         ];
 
-        try {
-            $this->pdo = new PDO($dsn, $user, $pass, $optionen);
-        } catch (PDOException $e) {
-            // Im IHK-Projekt: Fehler abfangen, damit nicht das ganze Skript abstürzt
-            die("Datenbankverbindung fehlgeschlagen: " . $e->getMessage());
-        }
+        // Fehler behandelt der zentrale Exception-Handler in public/index.php,
+        // damit keine Verbindungsdetails beim Benutzer landen
+        $this->pdo = new PDO($dsn, $user, $pass, $optionen);
     }
 
     // Verhindert das Klonen der Instanz (Singleton-Regel)

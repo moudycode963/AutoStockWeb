@@ -12,8 +12,9 @@
     <link rel="stylesheet" href="css/custom.css">
 </head>
 <body>
+<?php require __DIR__ . '/partials/nav.php'; ?>
+
 <main class="container">
-    <?php require __DIR__ . '/partials/nav.php'; ?>
 
     <header style="margin-top: 2rem; margin-bottom: 2rem;">
         <hgroup>

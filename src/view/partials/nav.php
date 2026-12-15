@@ -27,9 +27,12 @@ $aktuelleSeite = $_GET['seite'] ?? 'fahrzeuge';
                 </small>
             </li>
             <li>
-                <a href="index.php?aktion=logout" role="button" class="secondary outline" style="padding: 0.35rem 0.85rem; font-size: 0.875rem;">
-                    Abmelden
-                </a>
+                <form action="index.php?aktion=logout" method="POST" style="margin: 0;">
+                    <input type="hidden" name="csrf" value="<?= e(csrfToken()) ?>">
+                    <button type="submit" class="secondary outline" style="margin: 0; padding: 0.35rem 0.85rem; font-size: 0.875rem;">
+                        Abmelden
+                    </button>
+                </form>
             </li>
         </ul>
     </nav>

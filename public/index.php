@@ -1,12 +1,26 @@
 <?php
 // public/index.php
 
-// 1. Session starten (MUSS immer als Allererstes passieren, vor jeglicher HTML-Ausgabe!)
-session_start();
-
-// 2. Fehleranzeige für die Entwicklung aktivieren
-ini_set('display_errors', 1);
+// 1. Fehleranzeige: Details nur in der Entwicklung, sonst ausschließlich ins Log
+$entwicklung = getenv('APP_ENV') === 'development';
 error_reporting(E_ALL);
+ini_set('display_errors', $entwicklung ? '1' : '0');
+ini_set('log_errors', '1');
+
+if (!$entwicklung) {
+    set_exception_handler(function (Throwable $e): void {
+        error_log((string) $e);
+        http_response_code(500);
+        echo 'Es ist ein interner Fehler aufgetreten. Bitte versuche es später erneut.';
+    });
+}
+
+// 2. Session starten (vor jeglicher HTML-Ausgabe!)
+session_start([
+    'cookie_httponly' => true,
+    'cookie_samesite' => 'Lax',
+    'use_strict_mode' => true,
+]);
 
 // 3. Unsere globalen Helfer und Controller einbinden
 require_once __DIR__ . '/../src/helpers.php';
@@ -15,9 +29,9 @@ require_once __DIR__ . '/../src/controller/FahrzeugController.php';
 require_once __DIR__ . '/../src/controller/BenutzerController.php';
 
 
-// 4. URL-Parameter auslesen (mit Null-Koaleszenz-Operator '??' für Standardwerte)
-$seite  = $_GET['seite'] ?? 'login';
-$aktion = $_GET['aktion'] ?? '';
+// 4. URL-Parameter auslesen
+$seite  = eingabe($_GET, 'seite') ?: 'login';
+$aktion = eingabe($_GET, 'aktion');
 
 // 5. Controller bereitstellen
 $authController = new AuthController();
@@ -50,12 +64,12 @@ if ($aktion !== '') {
             break;
 
         case 'fahrzeugLoeschen':
-            requireRolle(['gf', 'admin']);
+            requireRolle(['gf']);
             $fahrzeugController->loeschen();
             break;
 
         case 'fahrzeugWiederherstellen':
-            requireRolle(['gf', 'admin']);
+            requireRolle(['gf']);
             $fahrzeugController->wiederherstellen();
             break;
         case 'benutzerAnlegen':
@@ -89,7 +103,6 @@ if ($aktion !== '') {
             requireLogin();
 
             // 2. Controller aufrufen
-          //  $fahrzeugController = new FahrzeugController(); wurde global difiniert
             $fahrzeugController->listeAnzeigen();
             break;
 
@@ -105,7 +118,7 @@ if ($aktion !== '') {
             break;
 
         case 'archiv':
-            requireRolle(['gf', 'admin']);
+            requireRolle(['gf']);
             $fahrzeugController->archivAnzeigen();
             break;
 

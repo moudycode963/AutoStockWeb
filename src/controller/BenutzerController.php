@@ -20,9 +20,9 @@ class BenutzerController {
     public function anlegen(): void {
         checkCsrf();
 
-        $benutzername = trim($_POST['benutzername'] ?? '');
-        $passwort     = $_POST['passwort'] ?? '';
-        $rolle        = $_POST['rolle'] ?? 'verkaeufer';
+        $benutzername = eingabe($_POST, 'benutzername');
+        $passwort     = is_string($_POST['passwort'] ?? null) ? $_POST['passwort'] : '';
+        $rolle        = eingabe($_POST, 'rolle');
 
         if (empty($benutzername) || strlen($passwort) < 6) {
             $this->listeAnzeigen('', 'Benutzername erforderlich und Passwort mindestens 6 Zeichen.');
@@ -46,8 +46,8 @@ class BenutzerController {
     public function passwortZuruecksetzen(): void {
         checkCsrf();
 
-        $id            = (int) ($_POST['id'] ?? 0);
-        $neuesPasswort = $_POST['neues_passwort'] ?? '';
+        $id            = (int) eingabe($_POST, 'id');
+        $neuesPasswort = is_string($_POST['neues_passwort'] ?? null) ? $_POST['neues_passwort'] : '';
 
         if ($id <= 0 || strlen($neuesPasswort) < 6) {
             $this->listeAnzeigen('', 'Das neue Passwort muss mindestens 6 Zeichen lang sein.');

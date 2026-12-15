@@ -53,28 +53,35 @@ class FahrzeugModel
 
         return $stmt->fetchAll();
     }
-    /*
-     *  ANforderung /LA10/ mit SQL-Injection schutzt
-     *  FahrzeugeAnlegen
+    /**
+     * Legt ein Fahrzeug an (/LA10/) und protokolliert den Startstatus (/LA23/).
+     * Gibt false zurück, wenn die FIN bereits existiert.
      */
-    public function fahrzeugAnlegen($fin, $marke, $modell, $erstzulassung, $kilometer, $kraftstoff, $ankaufspreis) {
+    public function fahrzeugAnlegen(string $fin, array $daten, int $benutzerId): bool {
         $sql = "INSERT INTO fahrzeug (fin, marke, modell, erstzulassung, kilometerstand, kraftstoff, ankaufspreis, ankaufsdatum, status)
                 VALUES (:fin, :marke, :modell, :erstzulassung, :kilometerstand, :kraftstoff, :ankaufspreis, CURDATE(), 'Angekauft')";
 
-        $stmt = $this->db->prepare($sql);
-
+        $this->db->beginTransaction();
         try {
-            return $stmt->execute([
+            $this->db->prepare($sql)->execute([
                 ':fin'            => $fin,
-                ':marke'          => $marke,
-                ':modell'         => $modell,
-                ':erstzulassung'  => $erstzulassung,
-                ':kilometerstand' => $kilometer,
-                ':kraftstoff'     => $kraftstoff,
-                ':ankaufspreis'   => $ankaufspreis
+                ':marke'          => $daten['marke'],
+                ':modell'         => $daten['modell'],
+                ':erstzulassung'  => $daten['erstzulassung'],
+                ':kilometerstand' => $daten['kilometerstand'],
+                ':kraftstoff'     => $daten['kraftstoff'],
+                ':ankaufspreis'   => $daten['ankaufspreis']
             ]);
+            $this->statusWechselProtokollieren((int) $this->db->lastInsertId(), null, 'Angekauft', $benutzerId);
+            $this->db->commit();
+            return true;
         } catch (PDOException $e) {
-            return false; // z. B. bei doppelter FIN (UNIQUE Constraint)
+            $this->db->rollBack();
+            // 1062 = doppelter Wert in einer UNIQUE-Spalte, hier die FIN
+            if (($e->errorInfo[1] ?? null) === 1062) {
+                return false;
+            }
+            throw $e;
         }
     }
 
@@ -94,11 +101,12 @@ class FahrzeugModel
     }
 
     /**
-     * Aktualisiert die Stammdaten, den Verkaufspreis und den Status eines Fahrzeugs.
-     * Erfüllt /LA11/ (Bearbeiten & Status-Workflow).
+     * Aktualisiert Stammdaten, Verkaufspreis und Status eines Fahrzeugs (/LA11/).
+     * Ein Statuswechsel wird in derselben Transaktion protokolliert (/LA23/),
+     * damit Status und Historie nie auseinanderlaufen.
      */
-    public function fahrzeugAktualisieren($id, $marke, $modell, $erstzulassung, $kilometer, $kraftstoff, $ankaufspreis, $verkaufspreis, $status) {
-        $sql = "UPDATE fahrzeug 
+    public function fahrzeugAktualisieren(int $id, array $daten, string $alterStatus, string $neuerStatus, int $benutzerId): void {
+        $sql = "UPDATE fahrzeug
                 SET marke = :marke,
                     modell = :modell,
                     erstzulassung = :erstzulassung,
@@ -109,20 +117,28 @@ class FahrzeugModel
                     status = :status
                 WHERE id = :id AND geloescht_am IS NULL";
 
-        $stmt = $this->db->prepare($sql);
-
-        return $stmt->execute([
-            ':id'            => $id,
-            ':marke'         => $marke,
-            ':modell'        => $modell,
-            ':erstzulassung' => $erstzulassung,
-            ':kilometer'     => $kilometer,
-            ':kraftstoff'    => $kraftstoff,
-            ':ankaufspreis'  => $ankaufspreis,
-            // Wenn kein Verkaufspreis angegeben wurde, speichern wir sauber NULL in der DB
-            ':verkaufspreis' => ($verkaufspreis === '' || $verkaufspreis === null) ? null : $verkaufspreis,
-            ':status'        => $status
-        ]);
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare($sql)->execute([
+                ':id'            => $id,
+                ':marke'         => $daten['marke'],
+                ':modell'        => $daten['modell'],
+                ':erstzulassung' => $daten['erstzulassung'],
+                ':kilometer'     => $daten['kilometerstand'],
+                ':kraftstoff'    => $daten['kraftstoff'],
+                ':ankaufspreis'  => $daten['ankaufspreis'],
+                // Ohne Verkaufspreis speichern wir sauber NULL in der DB
+                ':verkaufspreis' => $daten['verkaufspreis'] === '' ? null : $daten['verkaufspreis'],
+                ':status'        => $neuerStatus
+            ]);
+            if ($neuerStatus !== $alterStatus) {
+                $this->statusWechselProtokollieren($id, $alterStatus, $neuerStatus, $benutzerId);
+            }
+            $this->db->commit();
+        } catch (PDOException $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
     /**
